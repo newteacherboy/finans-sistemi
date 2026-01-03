@@ -1,179 +1,1623 @@
 <!DOCTYPE html>
+
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<title>Finans Paneli Pro</title>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💰 Kişisel Finans Yöneticim</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <style>
-:root {
---bg:#eef1f4; --card:#fff; --text:#000;
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
 }
-body.dark {
---bg:#121212; --card:#1e1e1e; --text:#fff;
-}
-body {
-background:var(--bg);
-color:var(--text);
-font-family:Segoe UI,Arial;
-padding:20px;
-transition:0.3s;
-}
-h1{text-align:center;}
-table{
-width:100%;border-collapse:collapse;background:var(--card);
-}
-th,td{border:1px solid #ccc;padding:6px;font-size:13px;}
-th{background:#263238;color:#fff;}
-input,select{width:100%;}
-button{
-margin:5px;padding:8px 12px;border:none;
-background:#1976d2;color:#fff;border-radius:4px;cursor:pointer;
-}
-.summary{
-display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:15px;
-}
-.card{
-background:var(--card);padding:12px;border-left:5px solid #1976d2;
-}
-.warn{border-left-color:#c62828;}
-canvas{margin-top:20px;background:var(--card);padding:10px;}
-</style>
-</head>
 
+:root {
+–primary: #667eea;
+–secondary: #764ba2;
+–success: #10b981;
+–danger: #ef4444;
+–warning: #f59e0b;
+–info: #3b82f6;
+–dark: #1f2937;
+–light: #f9fafb;
+}
+
+body {
+font-family: ‘Segoe UI’, Tahoma, Geneva, Verdana, sans-serif;
+background: linear-gradient(135deg, var(–primary) 0%, var(–secondary) 100%);
+min-height: 100vh;
+padding: 10px;
+}
+
+.container {
+max-width: 1400px;
+margin: 0 auto;
+background: white;
+border-radius: 20px;
+box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+padding: 20px;
+}
+
+.header {
+text-align: center;
+padding: 20px;
+background: linear-gradient(135deg, var(–primary) 0%, var(–secondary) 100%);
+border-radius: 15px;
+color: white;
+margin-bottom: 30px;
+}
+
+.header h1 {
+font-size: 2.5em;
+margin-bottom: 10px;
+}
+
+.header p {
+font-size: 1.1em;
+opacity: 0.9;
+}
+
+.month-nav {
+display: flex;
+justify-content: center;
+align-items: center;
+gap: 20px;
+margin: 20px 0;
+padding: 15px;
+background: var(–light);
+border-radius: 10px;
+}
+
+.month-nav button {
+background: var(–primary);
+color: white;
+border: none;
+padding: 10px 20px;
+border-radius: 8px;
+cursor: pointer;
+font-size: 16px;
+font-weight: 600;
+transition: all 0.3s;
+}
+
+.month-nav button:hover {
+transform: scale(1.05);
+background: var(–secondary);
+}
+
+.month-nav h2 {
+color: var(–dark);
+font-size: 1.8em;
+}
+
+.summary-grid {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+gap: 20px;
+margin: 30px 0;
+}
+
+.summary-card {
+background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+padding: 25px;
+border-radius: 15px;
+color: white;
+box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+transition: transform 0.3s;
+}
+
+.summary-card:hover {
+transform: translateY(-5px);
+}
+
+.summary-card.income {
+background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+}
+
+.summary-card.expense {
+background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+}
+
+.summary-card.balance {
+background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+}
+
+.summary-card.savings {
+background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+}
+
+.summary-card h3 {
+font-size: 14px;
+opacity: 0.9;
+margin-bottom: 10px;
+text-transform: uppercase;
+letter-spacing: 1px;
+}
+
+.summary-card .amount {
+font-size: 2.5em;
+font-weight: bold;
+margin: 10px 0;
+}
+
+.summary-card .subtitle {
+font-size: 13px;
+opacity: 0.8;
+}
+
+.tabs {
+display: flex;
+gap: 10px;
+margin: 30px 0 20px 0;
+border-bottom: 2px solid #e5e7eb;
+flex-wrap: wrap;
+}
+
+.tab-btn {
+padding: 12px 24px;
+border: none;
+background: transparent;
+color: #6b7280;
+font-size: 16px;
+font-weight: 600;
+cursor: pointer;
+border-bottom: 3px solid transparent;
+transition: all 0.3s;
+}
+
+.tab-btn:hover {
+color: var(–primary);
+}
+
+.tab-btn.active {
+color: var(–primary);
+border-bottom-color: var(–primary);
+}
+
+.tab-content {
+display: none;
+animation: fadeIn 0.5s;
+}
+
+.tab-content.active {
+display: block;
+}
+
+@keyframes fadeIn {
+from { opacity: 0; transform: translateY(10px); }
+to { opacity: 1; transform: translateY(0); }
+}
+
+.section {
+background: var(–light);
+padding: 25px;
+margin-bottom: 25px;
+border-radius: 15px;
+border-left: 5px solid var(–primary);
+}
+
+.section h3 {
+color: var(–dark);
+margin-bottom: 20px;
+font-size: 1.5em;
+display: flex;
+align-items: center;
+gap: 10px;
+}
+
+.form-grid {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+gap: 15px;
+margin-bottom: 20px;
+}
+
+.form-group {
+display: flex;
+flex-direction: column;
+}
+
+.form-group label {
+font-weight: 600;
+margin-bottom: 5px;
+color: var(–dark);
+font-size: 14px;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+padding: 10px;
+border: 2px solid #e5e7eb;
+border-radius: 8px;
+font-size: 15px;
+transition: border 0.3s;
+font-family: inherit;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+outline: none;
+border-color: var(–primary);
+}
+
+.form-group textarea {
+resize: vertical;
+min-height: 80px;
+}
+
+.btn {
+padding: 12px 24px;
+border: none;
+border-radius: 8px;
+font-size: 15px;
+font-weight: 600;
+cursor: pointer;
+transition: all 0.3s;
+display: inline-flex;
+align-items: center;
+gap: 8px;
+margin: 5px;
+}
+
+.btn:hover {
+transform: translateY(-2px);
+box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+.btn-primary {
+background: linear-gradient(135deg, var(–primary) 0%, var(–secondary) 100%);
+color: white;
+}
+
+.btn-success {
+background: var(–success);
+color: white;
+}
+
+.btn-danger {
+background: var(–danger);
+color: white;
+}
+
+.btn-warning {
+background: var(–warning);
+color: white;
+}
+
+.btn-info {
+background: var(–info);
+color: white;
+}
+
+.btn-small {
+padding: 6px 12px;
+font-size: 13px;
+}
+
+table {
+width: 100%;
+border-collapse: collapse;
+background: white;
+border-radius: 10px;
+overflow: hidden;
+box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+margin: 20px 0;
+}
+
+thead {
+background: var(–primary);
+color: white;
+}
+
+th {
+padding: 15px;
+text-align: left;
+font-weight: 600;
+font-size: 14px;
+}
+
+td {
+padding: 12px 15px;
+border-bottom: 1px solid #e5e7eb;
+font-size: 14px;
+}
+
+tbody tr:hover {
+background: #f9fafb;
+}
+
+tbody tr:last-child td {
+border-bottom: none;
+}
+
+.charts-grid {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+gap: 30px;
+margin: 30px 0;
+}
+
+.chart-container {
+background: white;
+padding: 25px;
+border-radius: 15px;
+box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+}
+
+.chart-container h4 {
+text-align: center;
+color: var(–dark);
+margin-bottom: 20px;
+font-size: 1.2em;
+}
+
+.chart-wrapper {
+position: relative;
+height: 300px;
+}
+
+#loading {
+position: fixed;
+top: 0;
+left: 0;
+width: 100%;
+height: 100%;
+background: rgba(255,255,255,0.95);
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: center;
+z-index: 9999;
+}
+
+.spinner {
+border: 5px solid #f3f3f3;
+border-top: 5px solid var(–primary);
+border-radius: 50%;
+width: 60px;
+height: 60px;
+animation: spin 1s linear infinite;
+margin-bottom: 20px;
+}
+
+@keyframes spin {
+0% { transform: rotate(0deg); }
+100% { transform: rotate(360deg); }
+}
+
+.stats-list {
+list-style: none;
+}
+
+.stats-item {
+display: flex;
+justify-content: space-between;
+align-items: center;
+padding: 15px;
+margin-bottom: 10px;
+background: white;
+border-radius: 10px;
+box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+}
+
+.stats-item .label {
+display: flex;
+align-items: center;
+gap: 10px;
+font-weight: 600;
+}
+
+.stats-item .value {
+font-size: 1.2em;
+font-weight: bold;
+}
+
+.modal {
+display: none;
+position: fixed;
+z-index: 10000;
+left: 0;
+top: 0;
+width: 100%;
+height: 100%;
+background: rgba(0,0,0,0.7);
+animation: fadeIn 0.3s;
+}
+
+.modal-content {
+background: white;
+margin: 5% auto;
+padding: 30px;
+border-radius: 15px;
+max-width: 600px;
+max-height: 80vh;
+overflow-y: auto;
+animation: slideIn 0.3s;
+}
+
+@keyframes slideIn {
+from {
+transform: translateY(-50px);
+opacity: 0;
+}
+to {
+transform: translateY(0);
+opacity: 1;
+}
+}
+
+.modal-header {
+display: flex;
+justify-content: space-between;
+align-items: center;
+margin-bottom: 20px;
+padding-bottom: 15px;
+border-bottom: 2px solid #e5e7eb;
+}
+
+.modal-header h3 {
+color: var(–primary);
+font-size: 1.5em;
+}
+
+.close-btn {
+font-size: 28px;
+font-weight: bold;
+color: #aaa;
+cursor: pointer;
+background: none;
+border: none;
+padding: 0;
+width: 30px;
+height: 30px;
+}
+
+.close-btn:hover {
+color: #000;
+}
+
+@media (max-width: 768px) {
+.container {
+padding: 10px;
+}
+
+```
+.header h1 {
+    font-size: 1.8em;
+}
+
+.month-nav {
+    flex-direction: column;
+    gap: 10px;
+}
+
+.summary-card .amount {
+    font-size: 2em;
+}
+
+.form-grid {
+    grid-template-columns: 1fr;
+}
+
+.charts-grid {
+    grid-template-columns: 1fr;
+}
+
+table {
+    font-size: 12px;
+}
+
+th, td {
+    padding: 8px;
+}
+```
+
+}
+</style>
+
+</head>
 <body>
 
-<h1>İş & Kişisel Finans Paneli (PRO)</h1>
-
-<button onclick="toggleTheme()">🌙 Tema Değiştir</button>
-
-<table id="table">
-<thead>
-<tr>
-<th>Tarih</th><th>Kaynak</th><th>Tür</th><th>Tip</th>
-<th>Kategori</th><th>Açıklama</th><th>Tutar ₺</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><input type="date"></td>
-<td><select><option>İş</option><option>Kişisel</option></select></td>
-<td><select><option>Gelir</option><option>Gider</option></select></td>
-<td><select>
-<option>-</option><option>Zorunlu</option><option>Keyfi</option>
-<option>Yatırım</option><option>Birikim</option></select></td>
-<td><select>
-<option>Maaş</option><option>Satış</option><option>Kira</option>
-<option>Fatura</option><option>Market</option><option>Diğer</option>
-</select></td>
-<td><input></td>
-<td><input type="number"></td>
-</tr>
-</tbody>
-</table>
-
-<button onclick="addRow()">+ Kayıt</button>
-<button onclick="calculate()">Hesapla</button>
-<button onclick="exportCSV()">Excel'e Aktar</button>
-
-<div class="summary">
-<div class="card"><h3>Gelir</h3><p id="income">0</p></div>
-<div class="card warn"><h3>Gider</h3><p id="expense">0</p></div>
-<div class="card"><h3>Birikim (%10)</h3><p id="saving">0</p></div>
-<div class="card"><h3>Bakiye</h3><p id="balance">0</p></div>
+<div id="loading">
+    <div class="spinner"></div>
+    <p style="font-size: 18px; color: var(--primary); font-weight: 600;">Sistem yükleniyor...</p>
 </div>
 
-<canvas id="chart"></canvas>
+<div class="container" id="app" style="display:none;">
 
-<script>
-let chart;
+```
+<div class="header">
+    <h1>💰 Kişisel Finans Yöneticim</h1>
+    <p>Gelirlerinizi ve Giderlerinizi Akıllıca Yönetin</p>
+</div>
 
-function saveData() {
-    const rows = [];
-    document.querySelectorAll("tbody tr").forEach(r => {
-        rows.push({
-            tarih: r.cells[0].children[0].value,
-            kaynak: r.cells[1].children[0].value,
-            tur: r.cells[2].children[0].value,
-            tip: r.cells[3].children[0].value,
-            kategori: r.cells[4].children[0].value,
-            aciklama: r.cells[5].children[0].value,
-            tutar: r.cells[6].children[0].value
-        });
+<div class="month-nav">
+    <button onclick="previousMonth()">← Önceki Ay</button>
+    <h2 id="currentMonth">Ocak 2025</h2>
+    <button onclick="nextMonth()">Sonraki Ay →</button>
+</div>
+
+<div class="summary-grid">
+    <div class="summary-card income">
+        <h3>📈 Toplam Gelir</h3>
+        <div class="amount" id="totalIncome">0 ₺</div>
+        <div class="subtitle" id="incomeCount">0 işlem</div>
+    </div>
+    <div class="summary-card expense">
+        <h3>📉 Toplam Gider</h3>
+        <div class="amount" id="totalExpense">0 ₺</div>
+        <div class="subtitle" id="expenseCount">0 işlem</div>
+    </div>
+    <div class="summary-card balance">
+        <h3>💰 Net Bakiye</h3>
+        <div class="amount" id="netBalance">0 ₺</div>
+        <div class="subtitle" id="balanceStatus">-</div>
+    </div>
+    <div class="summary-card savings">
+        <h3>📊 Tasarruf Oranı</h3>
+        <div class="amount" id="savingsRate">0%</div>
+        <div class="subtitle">Hedef: 30%</div>
+    </div>
+</div>
+
+<div style="text-align: center; margin: 20px 0;">
+    <button class="btn btn-success" onclick="openQuickAdd('income')">
+        ➕ Hızlı Gelir Ekle
+    </button>
+    <button class="btn btn-danger" onclick="openQuickAdd('expense')">
+        ➖ Hızlı Gider Ekle
+    </button>
+</div>
+
+<div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('dashboard')">📊 Dashboard</button>
+    <button class="tab-btn" onclick="switchTab('auto-rules')">🔁 Otomatik Kurallar</button>
+    <button class="tab-btn" onclick="switchTab('transactions')">📋 Tüm İşlemler</button>
+    <button class="tab-btn" onclick="switchTab('analysis')">📈 Analizler</button>
+    <button class="tab-btn" onclick="switchTab('settings')">⚙️ Ayarlar</button>
+</div>
+
+<div id="tab-dashboard" class="tab-content active">
+    <div class="charts-grid">
+        <div class="chart-container">
+            <h4>📊 Gider Dağılımı</h4>
+            <div class="chart-wrapper">
+                <canvas id="expenseChart"></canvas>
+            </div>
+        </div>
+        <div class="chart-container">
+            <h4>📊 Gelir Dağılımı</h4>
+            <div class="chart-wrapper">
+                <canvas id="incomeChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="chart-container">
+        <h4>📈 6 Aylık Gelir-Gider Trendi</h4>
+        <div class="chart-wrapper" style="height: 400px;">
+            <canvas id="trendChart"></canvas>
+        </div>
+    </div>
+
+    <div class="section">
+        <h3>🏆 En Çok Harcama Yaptığınız 5 Kategori</h3>
+        <ul class="stats-list" id="topExpenseCategories"></ul>
+    </div>
+
+    <div class="section">
+        <h3>💎 En Yüksek Gelirler</h3>
+        <ul class="stats-list" id="topIncomes"></ul>
+    </div>
+</div>
+
+<div id="tab-auto-rules" class="tab-content">
+    <div class="section">
+        <h3>🔁 Otomatik Tekrarlanan İşlemler</h3>
+        <p style="margin-bottom: 20px; color: #6b7280;">
+            Düzenli gelir ve giderlerinizi tanımlayın. Sistem otomatik olarak her ay/hafta ekleyecek.
+        </p>
+        
+        <div style="overflow-x: auto;">
+            <table id="autoRulesTable">
+                <thead>
+                    <tr>
+                        <th>Kural Adı</th>
+                        <th>Tür</th>
+                        <th>Kategori</th>
+                        <th>Tutar</th>
+                        <th>Tekrar</th>
+                        <th>Gün</th>
+                        <th>Durum</th>
+                        <th>İşlem</th>
+                    </tr>
+                </thead>
+                <tbody id="autoRulesBody"></tbody>
+            </table>
+        </div>
+
+        <button class="btn btn-primary" onclick="openAddRuleModal()">
+            ➕ Yeni Kural Ekle
+        </button>
+    </div>
+</div>
+
+<div id="tab-transactions" class="tab-content">
+    <div class="section">
+        <h3>📋 Tüm İşlemler</h3>
+        
+        <div class="form-grid" style="margin-bottom: 20px;">
+            <div class="form-group">
+                <label>Filtrele: Tür</label>
+                <select id="filterType" onchange="applyFilters()">
+                    <option value="all">Tümü</option>
+                    <option value="income">Gelir</option>
+                    <option value="expense">Gider</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Kategori</label>
+                <select id="filterCategory" onchange="applyFilters()">
+                    <option value="all">Tümü</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Ara</label>
+                <input type="text" id="searchText" placeholder="Açıklama ara..." oninput="applyFilters()">
+            </div>
+        </div>
+
+        <div style="overflow-x: auto;">
+            <table id="transactionsTable">
+                <thead>
+                    <tr>
+                        <th>Tarih</th>
+                        <th>Tür</th>
+                        <th>Kategori</th>
+                        <th>Açıklama</th>
+                        <th>Tutar</th>
+                        <th>Oto</th>
+                        <th>İşlem</th>
+                    </tr>
+                </thead>
+                <tbody id="transactionsBody"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div id="tab-analysis" class="tab-content">
+    <div class="charts-grid">
+        <div class="chart-container">
+            <h4>📊 Kategori Karşılaştırması</h4>
+            <div class="chart-wrapper">
+                <canvas id="categoryComparisonChart"></canvas>
+            </div>
+        </div>
+        <div class="chart-container">
+            <h4>📈 Aylık Karşılaştırma</h4>
+            <div class="chart-wrapper">
+                <canvas id="monthComparisonChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h3>💡 Akıllı Öneriler</h3>
+        <ul class="stats-list" id="smartSuggestions">
+            <li class="stats-item">
+                <span class="label">📊 Hesaplanıyor...</span>
+            </li>
+        </ul>
+    </div>
+</div>
+
+<div id="tab-settings" class="tab-content">
+    <div class="section">
+        <h3>⚙️ Sistem Ayarları</h3>
+        
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Aylık Tasarruf Hedefi (%)</label>
+                <input type="number" id="savingsGoal" value="30" min="0" max="100">
+            </div>
+        </div>
+
+        <h4 style="margin-top: 30px; margin-bottom: 15px;">📤 Dışa Aktar</h4>
+        <button class="btn btn-info" onclick="exportToExcel()">
+            📄 Excel Olarak İndir
+        </button>
+        <button class="btn btn-warning" onclick="exportToJSON()">
+            💾 JSON Yedek Al
+        </button>
+
+        <h4 style="margin-top: 30px; margin-bottom: 15px;">📥 İçe Aktar</h4>
+        <input type="file" id="importFile" accept=".json" onchange="importFromJSON(this)">
+
+        <h4 style="margin-top: 30px; margin-bottom: 15px;">🔄 Senkronizasyon</h4>
+        <button class="btn btn-success" onclick="manualSync()">
+            🔄 Manuel Senkronize Et
+        </button>
+        <p style="margin-top: 10px; color: #6b7280; font-size: 14px;">
+            Son senkronizasyon: <span id="lastSync">-</span>
+        </p>
+
+        <h4 style="margin-top: 30px; margin-bottom: 15px;">⚠️ Tehlikeli İşlemler</h4>
+        <button class="btn btn-danger" onclick="clearAllData()">
+            🗑️ Tüm Verileri Sil
+        </button>
+    </div>
+</div>
+```
+
+</div>
+
+<div id="quickAddModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="quickAddTitle">Hızlı Ekle</h3>
+            <button class="close-btn" onclick="closeModal('quickAddModal')">&times;</button>
+        </div>
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Tarih</label>
+                <input type="date" id="quickDate">
+            </div>
+            <div class="form-group">
+                <label>Kategori</label>
+                <select id="quickCategory"></select>
+            </div>
+            <div class="form-group">
+                <label>Tutar (₺)</label>
+                <input type="number" id="quickAmount" placeholder="0">
+            </div>
+            <div class="form-group" style="grid-column: 1 / -1;">
+                <label>Açıklama</label>
+                <input type="text" id="quickDescription" placeholder="Opsiyonel">
+            </div>
+        </div>
+        <div style="text-align: right; margin-top: 20px;">
+            <button class="btn btn-primary" onclick="saveQuickAdd()">💾 Kaydet</button>
+        </div>
+    </div>
+</div>
+
+<div id="addRuleModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>🔁 Yeni Otomatik Kural</h3>
+            <button class="close-btn" onclick="closeModal('addRuleModal')">&times;</button>
+        </div>
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Kural Adı *</label>
+                <input type="text" id="ruleName" placeholder="Ör: Maaş">
+            </div>
+            <div class="form-group">
+                <label>Tür *</label>
+                <select id="ruleType" onchange="updateRuleCategories()">
+                    <option value="income">Gelir</option>
+                    <option value="expense">Gider</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Kategori *</label>
+                <select id="ruleCategory"></select>
+            </div>
+            <div class="form-group">
+                <label>Tutar (₺) *</label>
+                <input type="number" id="ruleAmount" placeholder="0">
+            </div>
+            <div class="form-group">
+                <label>Tekrar Sıklığı *</label>
+                <select id="ruleFrequency" onchange="updateRuleDayOptions()">
+                    <option value="monthly">Aylık</option>
+                    <option value="weekly">Haftalık</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label id="ruleDayLabel">Ayın Günü (1-31) *</label>
+                <input type="number" id="ruleDay" min="1" max="31" value="1">
+            </div>
+            <div class="form-group">
+                <label>Başlangıç Tarihi *</label>
+                <input type="date" id="ruleStartDate">
+            </div>
+            <div class="form-group">
+                <label>Durum</label>
+                <select id="ruleStatus">
+                    <option value="active">Aktif</option>
+                    <option value="paused">Duraklatıldı</option>
+                </select>
+            </div>
+            <div class="form-group" style="grid-column: 1 / -1;">
+                <label>Notlar</label>
+                <textarea id="ruleNotes" placeholder="Opsiyonel notlar..."></textarea>
+            </div>
+        </div>
+        <div style="text-align: right; margin-top: 20px;">
+            <button class="btn btn-primary" onclick="saveAutoRule()">💾 Kaydet ve Uygula</button>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, query, orderBy, where, updateDoc } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyBZ6p7pnaTqHmoadTKodabYWQgLr_ped7s",
+  authDomain: "my-money-95d0c.firebaseapp.com",
+  projectId: "my-money-95d0c",
+  storageBucket: "my-money-95d0c.firebasestorage.app",
+  messagingSenderId: "64798050966",
+  appId: "1:64798050966:web:c8dd2ed24f5cd1ced990b7",
+  measurementId: "G-J8QFBZCNCV"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+const CATEGORIES = {
+  income: [
+    { id: 'salary', name: '💼 Maaş', color: '#10b981' },
+    { id: 'extra-teaching', name: '📚 Ek Ders', color: '#059669' },
+    { id: 'freelance', name: '💻 Freelance', color: '#34d399' },
+    { id: 'bonus', name: '🎁 Prim/İkramiye', color: '#6ee7b7' },
+    { id: 'investment', name: '📈 Yatırım Geliri', color: '#a7f3d0' },
+    { id: 'rental', name: '🏠 Kira Geliri', color: '#d1fae5' },
+    { id: 'other-income', name: '💵 Diğer Gelir', color: '#86efac' }
+  ],
+  expense: [
+    { id: 'rent', name: '🏠 Kira', color: '#ef4444' },
+    { id: 'bills', name: '🔌 Faturalar', color: '#dc2626' },
+    { id: 'food', name: '🍔 Yemek/Market', color: '#f87171' },
+    { id: 'transport', name: '🚗 Ulaşım', color: '#fca5a5' },
+    { id: 'clothing', name: '👕 Giyim', color: '#fecaca' },
+    { id: 'health', name: '💊 Sağlık', color: '#fee2e2' },
+    { id: 'education', name: '🎓 Eğitim', color: '#f59e0b' },
+    { id: 'entertainment', name: '🎬 Eğlence', color: '#d97706' },
+    { id: 'subscriptions', name: '📱 Abonelikler', color: '#fbbf24' },
+    { id: 'credit-card', name: '💳 Kredi Kartı', color: '#fcd34d' },
+    { id: 'gifts', name: '🎁 Hediye', color: '#fde68a' },
+    { id: 'other-expense', name: '🔄 Diğer Gider', color: '#fef3c7' }
+  ]
+};
+
+let currentDate = new Date();
+let transactions = [];
+let autoRules = [];
+let charts = {};
+let currentQuickType = '';
+
+const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 
+                'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+
+window.onload = async function() {
+    try {
+        await loadTransactions();
+        await loadAutoRules();
+        await processAutomation();
+        
+        initializeCharts();
+        updateAllDisplays();
+        
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('app').style.display = 'block';
+        
+        updateLastSync();
+    } catch (error) {
+        console.error('Yükleme hatası:', error);
+        alert('Sistem yüklenirken hata oluştu: ' + error.message);
+    }
+};
+
+async function loadTransactions() {
+    const q = query(collection(db, 'transactions'), orderBy('date', 'desc'));
+    const snapshot = await getDocs(q);
+    transactions = [];
+    snapshot.forEach(doc => {
+        transactions.push({ id: doc.id, ...doc.data() });
     });
-    localStorage.setItem("finansData", JSON.stringify(rows));
 }
 
-function loadData() {
-    const data = JSON.parse(localStorage.getItem("finansData"));
-    if (!data) return;
-
-    const tbody = document.querySelector("tbody");
-    tbody.innerHTML = "";
-
-    data.forEach(d => {
-        const row = document.createElement("tr");
-        row.innerHTML = `
-        <td><input type="date" value="${d.tarih}"></td>
-        <td><select><option ${d.kaynak=="İş"?"selected":""}>İş</option><option ${d.kaynak=="Kişisel"?"selected":""}>Kişisel</option></select></td>
-        <td><select><option ${d.tur=="Gelir"?"selected":""}>Gelir</option><option ${d.tur=="Gider"?"selected":""}>Gider</option></select></td>
-        <td><select>
-            <option ${d.tip=="-"?"selected":""}>-</option>
-            <option ${d.tip=="Zorunlu"?"selected":""}>Zorunlu</option>
-            <option ${d.tip=="Keyfi"?"selected":""}>Keyfi</option>
-            <option ${d.tip=="Yatırım"?"selected":""}>Yatırım</option>
-            <option ${d.tip=="Birikim"?"selected":""}>Birikim</option>
-        </select></td>
-        <td><input value="${d.kategori}"></td>
-        <td><input value="${d.aciklama}"></td>
-        <td><input type="number" value="${d.tutar}"></td>
-        `;
-        tbody.appendChild(row);
+async function loadAutoRules() {
+    const q = query(collection(db, 'autoRules'));
+    const snapshot = await getDocs(q);
+    autoRules = [];
+    snapshot.forEach(doc => {
+        autoRules.push({ id: doc.id, ...doc.data() });
     });
 }
 
-function addRow() {
-    const r = document.querySelector("tbody tr").cloneNode(true);
-    r.querySelectorAll("input").forEach(i => i.value = "");
-    document.querySelector("tbody").appendChild(r);
-    saveData();
+async function processAutomation() {
+    const today = new Date();
+    const todayStr = today.toISOString().split('T')[0];
+    const dayOfMonth = today.getDate();
+    const dayOfWeek = today.getDay();
+    
+    for (const rule of autoRules) {
+        if (rule.status !== 'active') continue;
+        
+        const alreadyProcessed = transactions.some(r => 
+            r.date === todayStr && r.autoRuleId === rule.id
+        );
+        
+        if (alreadyProcessed) continue;
+        
+        let shouldAdd = false;
+        
+        if (rule.frequency === 'monthly' && dayOfMonth === rule.day) {
+            shouldAdd = true;
+        } else if (rule.frequency === 'weekly' && dayOfWeek === rule.day) {
+            shouldAdd = true;
+        }
+        
+        if (shouldAdd) {
+            await addDoc(collection(db, 'transactions'), {
+                date: todayStr,
+                type: rule.type,
+                category: rule.category,
+                description: rule.name + ' (Otomatik)',
+                amount: rule.amount,
+                autoRuleId: rule.id,
+                createdAt: new Date().toISOString()
+            });
+        }
+    }
+    
+    await loadTransactions();
 }
 
-function calculate() {
-    let income = 0, expense = 0;
-    document.querySelectorAll("tbody tr").forEach(r => {
-        const type = r.cells[2].children[0].value;
-        const val = parseFloat(r.cells[6].children[0].value) || 0;
-        type === "Gelir" ? income += val : expense += val;
-    });
-
-    const saving = income * 0.1;
-    document.getElementById("income").innerText = income + " ₺";
-    document.getElementById("expense").innerText = expense + " ₺";
-    document.getElementById("saving").innerText = saving + " ₺";
-    document.getElementById("balance").innerText = (income - expense - saving) + " ₺";
-
-    if (expense > income * 0.7) alert("⚠️ Fazla harcama yapıyorsun!");
-
-    saveData();
-    drawChart(income, expense, saving);
+function updateAllDisplays() {
+    updateMonthDisplay();
+    updateSummaryCards();
+    updateCharts();
+    renderAutoRulesTable();
+    renderTransactionsTable();
+    updateCategoryFilters();
+    generateSmartSuggestions();
 }
 
-function drawChart(i, e, s) {
-    if (chart) chart.destroy();
-    chart = new Chart(document.getElementById("chart"), {
-        type: "pie",
-        data: {
-            labels: ["Gelir", "Gider", "Birikim"],
-            datasets: [{ data: [i, e, s] }]
+function updateMonthDisplay() {
+    const monthYear = MONTHS[currentDate.getMonth()] + ' ' + currentDate.getFullYear();
+    document.getElementById('currentMonth').textContent = monthYear;
+}
+
+function updateSummaryCards() {
+    const monthTransactions = getMonthTransactions();
+    
+    let totalIncome = 0;
+    let totalExpense = 0;
+    let incomeCount = 0;
+    let expenseCount = 0;
+    
+    monthTransactions.forEach(t => {
+        if (t.type === 'income') {
+            totalIncome += t.amount;
+            incomeCount++;
+        } else {
+            totalExpense += t.amount;
+            expenseCount++;
         }
     });
+    
+    const netBalance = totalIncome - totalExpense;
+    const savingsRate = totalIncome > 0 ? ((netBalance / totalIncome) * 100).toFixed(1) : 0;
+    
+    document.getElementById('totalIncome').textContent = formatCurrency(totalIncome);
+    document.getElementById('incomeCount').textContent = incomeCount + ' işlem';
+    
+    document.getElementById('totalExpense').textContent = formatCurrency(totalExpense);
+    document.getElementById('expenseCount').textContent = expenseCount + ' işlem';
+    
+    document.getElementById('netBalance').textContent = formatCurrency(netBalance);
+    document.getElementById('balanceStatus').textContent = netBalance >= 0 ? 'Pozitif Bakiye ✓' : 'Negatif Bakiye ✗';
+    
+    document.getElementById('savingsRate').textContent = savingsRate + '%';
 }
 
-function toggleTheme() {
-    document.body.classList.toggle("dark");
+function getMonthTransactions() {
+    const year = currentDate.getFullYear();
+    const month = currentDate.getMonth();
+    
+    return transactions.filter(t => {
+        const tDate = new Date(t.date);
+        return tDate.getFullYear() === year && tDate.getMonth() === month;
+    });
 }
 
-window.onload = loadData;
-document.addEventListener("input", saveData);
-</script>
+function formatCurrency(amount) {
+    return new Intl.NumberFormat('tr-TR', {
+        style: 'currency',
+        currency: 'TRY',
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0
+    }).format(amount);
+}
+
+function initializeCharts() {
+    const chartOptions = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                position: 'bottom'
+            }
+        }
+    };
+    
+    charts.expense = new Chart(document.getElementById('expenseChart'), {
+        type: 'pie',
+        data: { labels: [], datasets: [{ data: [], backgroundColor: [] }] },
+        options: chartOptions
+    });
+    
+    charts.income = new Chart(document.getElementById('incomeChart'), {
+        type: 'pie',
+        data: { labels: [], datasets: [{ data: [], backgroundColor: [] }] },
+        options: chartOptions
+    });
+    
+    charts.trend = new Chart(document.getElementById('trendChart'), {
+        type: 'line',
+        data: {
+            labels: [],
+            datasets: [
+                {
+                    label: 'Gelir',
+                    data: [],
+                    borderColor: '#10b981',
+                    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                    tension: 0.4
+                },
+                {
+                    label: 'Gider',
+                    data: [],
+                    borderColor: '#ef4444',
+                    backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                    tension: 0.4
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'top'
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+    
+    charts.categoryComparison = new Chart(document.getElementById('categoryComparisonChart'), {
+        type: 'bar',
+        data: { labels: [], datasets: [{ data: [], backgroundColor: [] }] },
+        options: {
+            ...chartOptions,
+            indexAxis: 'y'
+        }
+    });
+    
+    charts.monthComparison = new Chart(document.getElementById('monthComparisonChart'), {
+        type: 'bar',
+        data: {
+            labels: [],
+            datasets: [
+                {
+                    label: 'Gelir',
+                    data: [],
+                    backgroundColor: '#10b981'
+                },
+                {
+                    label: 'Gider',
+                    data: [],
+                    backgroundColor: '#ef4444'
+                }
+            ]
+        },
+        options: chartOptions
+    });
+}
+
+function updateCharts() {
+    updateExpenseChart();
+    updateIncomeChart();
+    updateTrendChart();
+    updateCategoryComparisonChart();
+    updateMonthComparisonChart();
+    updateTopCategories();
+}
+
+function updateExpenseChart() {
+    const monthTransactions = getMonthTransactions();
+    const expenseByCategory = {};
+    
+    monthTransactions.filter(t => t.type === 'expense').forEach(t => {
+        const cat = getCategoryById(t.category, 'expense');
+        if (!expenseByCategory[t.category]) {
+            expenseByCategory[t.category] = { amount: 0, name: cat.name, color: cat.color };
+        }
+        expenseByCategory[t.category].amount += t.amount;
+    });
+    
+    const labels = Object.values(expenseByCategory).map(c => c.name);
+    const data = Object.values(expenseByCategory).map(c => c.amount);
+    const colors = Object.values(expenseByCategory).map(c => c.color);
+    
+    charts.expense.data.labels = labels;
+    charts.expense.data.datasets[0].data = data;
+    charts.expense.data.datasets[0].backgroundColor = colors;
+    charts.expense.update();
+}
+
+function updateIncomeChart() {
+    const monthTransactions = getMonthTransactions();
+    const incomeByCategory = {};
+    
+    monthTransactions.filter(t => t.type === 'income').forEach(t => {
+        const cat = getCategoryById(t.category, 'income');
+        if (!incomeByCategory[t.category]) {
+            incomeByCategory[t.category] = { amount: 0, name: cat.name, color: cat.color };
+        }
+        incomeByCategory[t.category].amount += t.amount;
+    });
+    
+    const labels = Object.values(incomeByCategory).map(c => c.name);
+    const data = Object.values(incomeByCategory).map(c => c.amount);
+    const colors = Object.values(incomeByCategory).map(c => c.color);
+    
+    charts.income.data.labels = labels;
+    charts.income.data.datasets[0].data = data;
+    charts.income.data.datasets[0].backgroundColor = colors;
+    charts.income.update();
+}
+
+function updateTrendChart() {
+    const last6Months = [];
+    const tempDate = new Date();
+    
+    for (let i = 5; i >= 0; i--) {
+        const d = new Date(tempDate.getFullYear(), tempDate.getMonth() - i, 1);
+        last6Months.push({
+            year: d.getFullYear(),
+            month: d.getMonth(),
+            label: MONTHS[d.getMonth()].substring(0, 3)
+        });
+    }
+    
+    const incomeData = [];
+    const expenseData = [];
+    
+    last6Months.forEach(m => {
+        const monthTrans = transactions.filter(t => {
+            const td = new Date(t.date);
+            return td.getFullYear() === m.year && td.getMonth() === m.month;
+        });
+        
+        const income = monthTrans.filter(t => t.type === 'income').reduce((sum, t) => sum + t.amount, 0);
+        const expense = monthTrans.filter(t => t.type === 'expense').reduce((sum, t) => sum + t.amount, 0);
+        
+        incomeData.push(income);
+        expenseData.push(expense);
+    });
+    
+    charts.trend.data.labels = last6Months.map(m => m.label);
+    charts.trend.data.datasets[0].data = incomeData;
+    charts.trend.data.datasets[1].data = expenseData;
+    charts.trend.update();
+}
+
+function updateCategoryComparisonChart() {
+    const monthTransactions = getMonthTransactions();
+    const categoryTotals = {};
+    
+    monthTransactions.forEach(t => {
+        if (!categoryTotals[t.category]) {
+            const cat = getCategoryById(t.category, t.type);
+            categoryTotals[t.category] = { name: cat.name, amount: 0, color: cat.color };
+        }
+        categoryTotals[t.category].amount += t.amount;
+    });
+    
+    const sorted = Object.values(categoryTotals).sort((a, b) => b.amount - a.amount).slice(0, 10);
+    
+    charts.categoryComparison.data.labels = sorted.map(c => c.name);
+    charts.categoryComparison.data.datasets[0].data = sorted.map(c => c.amount);
+    charts.categoryComparison.data.datasets[0].backgroundColor = sorted.map(c => c.color);
+    charts.categoryComparison.update();
+}
+
+function updateMonthComparisonChart() {
+    const last3Months = [];
+    const tempDate = new Date();
+    
+    for (let i = 2; i >= 0; i--) {
+        const d = new Date(tempDate.getFullYear(), tempDate.getMonth() - i, 1);
+        last3Months.push({
+            year: d.getFullYear(),
+            month: d.getMonth(),
+            label: MONTHS[d.getMonth()]
+        });
+    }
+    
+    const incomeData = [];
+    const expenseData = [];
+    
+    last3Months.forEach(m => {
+        const monthTrans = transactions.filter(t => {
+            const td = new Date(t.date);
+            return td.getFullYear() === m.year && td.getMonth() === m.month;
+        });
+        
+        const income = monthTrans.filter(t => t.type === 'income').reduce((sum, t) => sum + t.amount, 0);
+        const expense = monthTrans.filter(t => t.type === 'expense').reduce((sum, t) => sum + t.amount, 0);
+        
+        incomeData.push(income);
+        expenseData.push(expense);
+    });
+    
+    charts.monthComparison.data.labels = last3Months.map(m => m.label);
+    charts.monthComparison.data.datasets[0].data = incomeData;
+    charts.monthComparison.data.datasets[1].data = expenseData;
+    charts.monthComparison.update();
+}
+
+function updateTopCategories() {
+    const monthTransactions = getMonthTransactions();
+    const expenseByCategory = {};
+    
+    monthTransactions.filter(t => t.type === 'expense').forEach(t => {
+        const cat = getCategoryById(t.category, 'expense');
+        if (!expenseByCategory[t.category]) {
+            expenseByCategory[t.category] = { name: cat.name, amount: 0 };
+        }
+        expenseByCategory[t.category].amount += t.amount;
+    });
+    
+    const sorted = Object.values(expenseByCategory).sort((a, b) => b.amount - a.amount).slice(0, 5);
+    
+    const html = sorted.map(c => `
+        <li class="stats-item">
+            <span class="label">${c.name}</span>
+            <span class="value" style="color: #ef4444">${formatCurrency(c.amount)}</span>
+        </li>
+    `).join('');
+    
+    document.getElementById('topExpenseCategories').innerHTML = html || '<li class="stats-item"><span class="label">Henüz veri yok</span></li>';
+    
+    const topIncomes = monthTransactions
+        .filter(t => t.type === 'income')
+        .sort((a, b) => b.amount - a.amount)
+        .slice(0, 5);
+    
+    const incomeHtml = topIncomes.map(t => `
+        <li class="stats-item">
+            <span class="label">${t.description}</span>
+            <span class="value" style="color: #10b981">${formatCurrency(t.amount)}</span>
+        </li>
+    `).join('');
+    
+    document.getElementById('topIncomes').innerHTML = incomeHtml || '<li class="stats-item"><span class="label">Henüz veri yok</span></li>';
+}
+
+function getCategoryById(id, type) {
+    const category = CATEGORIES[type].find(c => c.id === id);
+    return category || { id: id, name: id, color: '#999' };
+}
+
+function renderAutoRulesTable() {
+    const tbody = document.getElementById('autoRulesBody');
+    tbody.innerHTML = '';
+    
+    if (autoRules.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:30px;">Henüz otomatik kural eklenmemiş</td></tr>';
+        return;
+    }
+    
+    autoRules.forEach(rule => {
+        const cat = getCategoryById(rule.category, rule.type);
+        const freqText = rule.frequency === 'monthly' ? 'Aylık' : 'Haftalık';
+        const dayText = rule.frequency === 'monthly' ? `Ayın ${rule.day}. günü` : `Haftanın ${rule.day}. günü`;
+        
+        const row = tbody.insertRow();
+        row.innerHTML = `
+            <td>${rule.name}</td>
+            <td><span style="color: ${rule.type === 'income' ? '#10b981' : '#ef4444'}">${rule.type === 'income' ? 'Gelir' : 'Gider'}</span></td>
+            <td>${cat.name}</td>
+            <td style="font-weight:bold">${formatCurrency(rule.amount)}</td>
+            <td>${freqText}</td>
+            <td>${dayText}</td>
+            <td><span style="color: ${rule.status === 'active' ? '#10b981' : '#f59e0b'}">${rule.status === 'active' ? '✓ Aktif' : '⏸ Duraklatıldı'}</span></td>
+            <td>
+                <button class="btn btn-small btn-warning" onclick="toggleRuleStatus('${rule.id}', '${rule.status}')">
+                    ${rule.status === 'active' ? '⏸' : '▶'}
+                </button>
+                <button class="btn btn-small btn-danger" onclick="deleteRule('${rule.id}')">🗑️</button>
+            </td>
+        `;
+    });
+}
+
+function renderTransactionsTable() {
+    const tbody = document.getElementById('transactionsBody');
+    tbody.innerHTML = '';
+    
+    const monthTransactions = getMonthTransactions();
+    
+    if (monthTransactions.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:30px;">Bu ay henüz işlem yok</td></tr>';
+        return;
+    }
+    
+    monthTransactions.forEach(t => {
+        const cat = getCategoryById(t.category, t.type);
+        const row = tbody.insertRow();
+        row.innerHTML = `
+            <td>${new Date(t.date).toLocaleDateString('tr-TR')}</td>
+            <td><span style="color: ${t.type === 'income' ? '#10b981' : '#ef4444'}">${t.type === 'income' ? 'Gelir' : 'Gider'}</span></td>
+            <td>${cat.name}</td>
+            <td>${t.description}</td>
+            <td style="font-weight:bold">${formatCurrency(t.amount)}</td>
+            <td>${t.autoRuleId ? '🤖' : '✋'}</td>
+            <td>
+                <button class="btn btn-small btn-danger" onclick="deleteTransaction('${t.id}')">🗑️</button>
+            </td>
+        `;
+    });
+}
+
+function updateCategoryFilters() {
+    const select = document.getElementById('filterCategory');
+    select.innerHTML = '<option value="all">Tümü</option>';
+    
+    [...CATEGORIES.income, ...CATEGORIES.expense].forEach(cat => {
+        const option = document.createElement('option');
+        option.value = cat.id;
+        option.textContent = cat.name;
+        select.appendChild(option);
+    });
+}
+
+window.applyFilters = function() {
+    const filterType = document.getElementById('filterType').value;
+    const filterCategory = document.getElementById('filterCategory').value;
+    const searchText = document.getElementById('searchText').value.toLowerCase();
+    
+    const tbody = document.getElementById('transactionsBody');
+    const rows = tbody.querySelectorAll('tr');
+    
+    rows.forEach(row => {
+        if (row.cells.length < 7) return;
+        
+        const type = row.cells[1].textContent.includes('Gelir') ? 'income' : 'expense';
+        const categoryText = row.cells[2].textContent;
+        const description = row.cells[3].textContent.toLowerCase();
+        
+        let show = true;
+        
+        if (filterType !== 'all' && type !== filterType) show = false;
+        if (filterCategory !== 'all' && !categoryText.includes(getCategoryById(filterCategory, type).name.split(' ')[1])) show = false;
+        if (searchText && !description.includes(searchText)) show = false;
+        
+        row.style.display = show ? '' : 'none';
+    });
+};
+
+function generateSmartSuggestions() {
+    const monthTransactions = getMonthTransactions();
+    const suggestions = [];
+    
+    const totalIncome = monthTransactions.filter(t => t.type === 'income').reduce((sum, t) => sum + t.amount, 0);
+    const totalExpense = monthTransactions.filter(t => t.type === 'expense').reduce((sum, t) => sum + t.amount, 0);
+    
+    if (totalExpense > totalIncome) {
+        suggestions.push('⚠️ Bu ay giderleriniz gelirinizi aşıyor! Harcamalarınızı gözden geçirin.');
+    }
+    
+    const savingsRate = totalIncome > 0 ? ((totalIncome - totalExpense) / totalIncome) * 100 : 0;
+    if (savingsRate < 20) {
+        suggestions.push('💡 Tasarruf oranınız düşük. Hedef en az %30 olmalı.');
+    } else if (savingsRate > 40) {
+        suggestions.push('🎉 Harika! Tasarruf oranınız çok iyi. Böyle devam edin!');
+    }
+    
+    const expenseByCategory = {};
+    monthTransactions.filter(t => t.type === 'expense').forEach(t => {
+        if (!expenseByCategory[t.category]) expenseByCategory[t.category] = 0;
+        expenseByCategory[t.category] += t.amount;
+    });
+    
+    const maxCategory = Object.entries(expenseByCategory).sort((a, b) => b[1] - a[1])[0];
+    if (maxCategory) {
+        const cat = getCategoryById(maxCategory[0], 'expense');
+        suggestions.push(`📊 En çok harcama: ${cat.name} - ${formatCurrency(maxCategory[1])}`);
+    }
+    
+    const html = suggestions.map(s => `
+        <li class="stats-item">
+            <span class="label">${s}</span>
+        </li>
+    `).join('');
+    
+    document.getElementById('smartSuggestions').innerHTML = html;
+}
+
+window.switchTab = function(tabName) {
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+    
+    event.target.classList.add('active');
+    document.getElementById('tab-' + tabName).classList.add('active');
+};
+
+window.previousMonth = function() {
+    currentDate.setMonth(currentDate.getMonth() - 1);
+    updateAllDisplays();
+};
+
+window.nextMonth = function() {
+    currentDate.setMonth(currentDate.getMonth() + 1);
+    updateAllDisplays();
+};
+
+window.openQuickAdd = function(type) {
+    currentQuickType = type;
+    const modal = document.getElementById('quickAddModal');
+    const title = type === 'income' ? 'Hızlı Gelir Ekle' : 'Hızlı Gider Ekle';
+    document.getElementById('quickAddTitle').textContent = title;
+    
+    document.getElementById('quickDate').valueAsDate = new Date();
+    
+    const select = document.getElementById('quickCategory');
+    select.innerHTML = '';
+    CATEGORIES[type].forEach(cat => {
+        const option = document.createElement('option');
+        option.value = cat.id;
+        option.textContent = cat.name;
+        select.appendChild(option);
+    });
+    
+    document.getElementById('quickAmount').value = '';
+    document.getElementById('quickDescription').value = '';
+    
+    modal.style.display = 'block';
+};
+
+window.saveQuickAdd = async function() {
+    const date = document.getElementById('quickDate').value;
+    const category = document.getElementById('quickCategory').value;
+    const amount = parseFloat(document.getElementById('quickAmount').value);
+    const description = document.getElementById('quickDescription').value || getCategoryById(category, currentQuickType).name;
+    
+    if (!date || !amount) {
+        alert('Lütfen tüm zorunlu alanları doldurun!');
+        return;
+    }
+    
+    await addDoc(collection(db, 'transactions'), {
+        date: date,
+        type: currentQuickType,
+        category: category,
+        description: description,
+        amount: amount,
+        createdAt: new Date().toISOString()
+    });
+    
+    await loadTransactions();
+    updateAllDisplays();
+    closeModal('quickAddModal');
+    alert('✅ İşlem başarıyla eklendi!');
+};
+
+window.openAddRuleModal = function() {
+    const modal = document.getElementById('addRuleModal');
+    
+    document.getElementById('ruleName').value = '';
+    document.getElementById('ruleType').value = 'income';
+    document.getElementById('ruleAmount').value = '';
+    document.getElementById('ruleFrequency').value = 'monthly';
+    document.getElementById('ruleDay').value = '1';
+    document.getElementById('ruleStartDate').valueAsDate = new Date();
+    document.getElementById('ruleStatus').value = 'active';
+    document.getElementById('ruleNotes').value = '';
+    
+    updateRuleCategories();
+    updateRuleDayOptions();
+    
+    modal.style.display = 'block';
+};
+
+window.updateRuleCategories = function() {
+    const type = document.getElementById('ruleType').value;
+    const select = document.getElementById('ruleCategory');
+    select.innerHTML = '';
+    
+    CATEGORIES[type].forEach(cat => {
+        const option = document.createElement('option');
+        option.value = cat.id;
+        option.textContent = cat.name;
+        select.appendChild(option);
+    });
+};
+
+window.updateRuleDayOptions = function() {
+    const freq = document.getElementById('ruleFrequency').value;
+    const dayInput = document.getElementById('ruleDay');
+    const label = document.getElementById('ruleDayLabel');
+    
+    if (freq === 'monthly') {
+        label.textContent = 'Ayın Günü (1-31) *';
+        dayInput.max = 31;
+    } else {
+        label.textContent = 'Haftanın Günü (0=Pazar, 6=Cumartesi) *';
+        dayInput.max = 6;
+    }
+};
+
+window.saveAutoRule = async function() {
+    const name = document.getElementById('ruleName').value;
+    const type = document.getElementById('ruleType').value;
+    const category = document.getElementById('ruleCategory').value;
+    const amount = parseFloat(document.getElementById('ruleAmount').value);
+    const frequency = document.getElementById('ruleFrequency').value;
+    const day = parseInt(document.getElementById('ruleDay').value);
+    const startDate = document.getElementById('ruleStartDate').value;
+    const status = document.getElementById('ruleStatus').value;
+    const notes = document.getElementById('ruleNotes').value;
+    
+    if (!name || !amount || !day) {
+        alert('Lütfen tüm zorunlu alanları doldurun!');
+        return;
+    }
+    
+    await addDoc(collection(db, 'autoRules'), {
+        name, type, category, amount, frequency, day, startDate, status, notes,
+        createdAt: new Date().toISOString()
+    });
+    
+    await loadAutoRules();
+    await processAutomation();
+    updateAllDisplays();
+    closeModal('addRuleModal');
+    alert('✅ Kural başarıyla eklendi ve uygulandı!');
+};
+
+window.toggleRuleStatus = async function(ruleId, currentStatus) {
+    const newStatus = currentStatus === 'active' ? 'paused' : 'active';
+    await updateDoc(doc(db, 'autoRules', ruleId), { status: newStatus });
+    await loadAutoRules();
+    renderAutoRulesTable();
+    alert('✅ Kural durumu güncellendi!');
+};
+
+window.deleteRule = async function(ruleId) {
+    if (!confirm('Bu kuralı silmek istediğinize emin misiniz?')) return;
+    
+    await deleteDoc(doc(db, 'autoRules', ruleId));
+    await loadAutoRules();
+    renderAutoRulesTable();
+    alert('✅ Kural silindi!');
+};
+
+window.deleteTransaction = async function(transactionId) {
+    if (!confirm('Bu işlemi silmek istediğinize emin misiniz?')) return;
+    
+    await deleteDoc(doc(db, 'transactions', transactionId));
+    await loadTransactions();
+    updateAllDisplays();
+    alert('✅ İşlem silindi!');
+};
+
+window.exportToExcel = function() {
